@@ -108,12 +108,12 @@ export class World {
       this.building(-48,25,17,16,9,'base',1);this.building(48,25,17,16,13,'base',0);
       this.building(-24,-48,19,12,8,'base',2);this.building(24,-48,19,12,8,'base',1);
       this.building(-24,48,18,12,7,'base',0);this.building(24,48,18,12,9,'base',2);
-      this.box(0,3.2,12,19,6.4,13,this.mat('commandConcrete',0x687367,.92),true);
-      this.box(0,6.5,12,19.6,.28,13.6,this.mat('commandRoof',0x303b35,.8,.18));
-      for(let i=-3;i<=3;i++){this.box(i*2.35,4.35,18.58,1.65,1.65,.08,this.mat('commandGlass',0x36565a,.2,.55));this.box(i*2.35,4.35,18.68,1.72,.08,.12,this.mat('commandFrame',0x222c28,.6,.3));}
-      this.box(0,7.65,12,6,.9,5,this.mat('controlRoom',0x414f46,.75,.2),true);
-      this.box(0,8.12,14.55,5.4,.08,.08,this.mat('controlGlass',0x41636a,.15,.65));
-      this.cylinder(-6,8.5,10,.08,.08,3,this.mat('antennaSteel',0x252e2a,.45,.7),8);
+      this.box(0,3.2,32,19,6.4,13,this.mat('commandConcrete',0x687367,.92),true);
+      this.box(0,6.5,32,19.6,.28,13.6,this.mat('commandRoof',0x303b35,.8,.18));
+      for(let i=-3;i<=3;i++){this.box(i*2.35,4.35,38.58,1.65,1.65,.08,this.mat('commandGlass',0x36565a,.2,.55));this.box(i*2.35,4.35,38.68,1.72,.08,.12,this.mat('commandFrame',0x222c28,.6,.3));}
+      this.box(0,7.65,32,6,.9,5,this.mat('controlRoom',0x414f46,.75,.2),true);
+      this.box(0,8.12,34.55,5.4,.08,.08,this.mat('controlGlass',0x41636a,.15,.65));
+      this.cylinder(-6,8.5,30,.08,.08,3,this.mat('antennaSteel',0x252e2a,.45,.7),8);
       for(const x of [-25,25]){
         this.box(x,3.8,0,21,7.6,17,this.mat('hangarWall',0x596457,.9),true);
         this.box(x,7.72,0,21.6,.28,17.6,this.mat('hangarRoof',0x303a34,.78,.22));
