@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 export class World {
   constructor(scene) {
-    this.scene=scene; this.bounds=43; this.obstacles=[]; this.enemies=[];
+    this.scene=scene; this.bounds=58; this.obstacles=[]; this.enemies=[];
     this.group=new THREE.Group(); scene.add(this.group); this.materials={};
   }
   mat(name,color,roughness=.82,metalness=0){if(!this.materials[name])this.materials[name]=new THREE.MeshStandardMaterial({color,roughness,metalness});return this.materials[name];}
