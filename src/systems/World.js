@@ -2,240 +2,120 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 export class World {
   constructor(scene) {
-    this.scene = scene;
-    this.bounds = 43;
-    this.obstacles = [];
-    this.enemies = [];
-    this.group = new THREE.Group();
-    scene.add(this.group);
-    this.materials = {};
+    this.scene=scene; this.bounds=43; this.obstacles=[]; this.enemies=[];
+    this.group=new THREE.Group(); scene.add(this.group); this.materials={};
   }
-
-  mat(name, color, roughness = .88, metalness = 0) {
-    if (!this.materials[name]) this.materials[name] = new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    return this.materials[name];
+  mat(name,color,roughness=.82,metalness=0){if(!this.materials[name])this.materials[name]=new THREE.MeshStandardMaterial({color,roughness,metalness});return this.materials[name];}
+  mesh(geometry,material,x,y,z,cast=true){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;this.group.add(m);return m;}
+  box(x,y,z,sx,sy,sz,material,collide=false){const m=this.mesh(new THREE.BoxGeometry(sx,sy,sz),material,x,y,z);if(collide)this.obstacles.push(new THREE.Box3().setFromObject(m));return m;}
+  cylinder(x,y,z,rt,rb,h,material,sides=10){return this.mesh(new THREE.CylinderGeometry(rt,rb,h,sides),material,x,y,z);}
+  sphere(x,y,z,sx,sy,sz,material){const m=this.mesh(new THREE.SphereGeometry(1,9,7),material,x,y,z);m.scale.set(sx,sy,sz);return m;}
+  ground(type){
+    const palette={urban:0x454a45,base:0x555c51,desert:0xb49a70};
+    this.mesh(new THREE.PlaneGeometry(120,120),this.mat('terrain'+type,palette[type]),0,-.34,0,false).rotation.x=-Math.PI/2;
+    const patch=this.mat('soilPatch'+type,type==='desert'?0x9d825c:type==='urban'?0x55564e:0x68705c);
+    for(let i=0;i<85;i++){const x=Math.sin(i*12.73)*49,z=Math.cos(i*8.31)*49;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const p=this.mesh(new THREE.CircleGeometry(.7+(i%5)*.34,7),patch,x,-.325,z,false);p.rotation.x=-Math.PI/2;p.scale.set(1.8+(i%3),.8+(i%2),1);}
+    if(type==='desert')for(let i=0;i<18;i++){const x=Math.sin(i*7.3)*44,z=Math.cos(i*5.8)*44;const dune=this.mesh(new THREE.SphereGeometry(1,12,7),this.mat('dune',0xc1a77b),x,-.55,z,false);dune.scale.set(7,.65,3.5);}
   }
-
-  mesh(geometry, material, x, y, z, cast = true) {
-    const m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    m.castShadow = cast;
-    m.receiveShadow = true;
-    this.group.add(m);
-    return m;
+  road(type){
+    const asphalt=this.mat('asphalt'+type,type==='desert'?0x756a57:0x242a29,.98);
+    const stripe=this.mat('roadStripe',0xd4cfb5,.8),curb=this.mat('curb'+type,type==='desert'?0x9a8668:0x777d73);
+    this.box(0,-.055,0,14,.08,110,asphalt);this.box(0,-.054,0,110,.08,11,asphalt);
+    for(let z=-49;z<50;z+=7)this.box(0,-.006,z,.16,.018,3.1,stripe);
+    for(let x=-49;x<50;x+=7)this.box(x,-.006,0,3.1,.018,.16,stripe);
+    for(const s of [-1,1]){this.box(s*7.25,.02,0,.42,.16,110,curb);this.box(0,.02,s*5.75,110,.16,.42,curb);}
+    const crack=this.mat('roadCrack',0x171b1a);
+    for(let i=0;i<17;i++){const x=Math.sin(i*5.2)*5.5,z=Math.cos(i*3.7)*38;const c=this.box(x,.002,z,.025,.012,1.1+(i%3)*.5,crack);c.rotation.y=(i%2)*.65;}
+    for(let i=-1;i<=1;i++)this.box(i*1.25,.008,0,.08,.018,4.5,stripe);
   }
-
-  box(x, y, z, sx, sy, sz, material, collide = true) {
-    const m = this.mesh(new THREE.BoxGeometry(sx, sy, sz), material, x, y, z);
-    if (collide) this.obstacles.push(new THREE.Box3().setFromObject(m));
-    return m;
-  }
-
-  cylinder(x, y, z, rt, rb, h, material, sides = 10) {
-    return this.mesh(new THREE.CylinderGeometry(rt, rb, h, sides), material, x, y, z);
-  }
-
-  ground(type) {
-    const colors = { urban: 0x555b55, base: 0x64685c, desert: 0xb29a70 };
-    const ground = this.mesh(new THREE.PlaneGeometry(100, 100), this.mat('ground', colors[type]), 0, -.32, 0, false);
-    ground.rotation.x = -Math.PI / 2;
-    const patchMat = this.mat('groundPatch', type === 'desert' ? 0xa88e64 : 0x62675e);
-    for (let i = 0; i < 34; i++) {
-      const x = Math.sin(i * 12.73) * 39, z = Math.cos(i * 8.31) * 39;
-      const p = this.mesh(new THREE.CircleGeometry(1.1 + (i % 4) * .45, 7), patchMat, x, -.305, z, false);
-      p.rotation.x = -Math.PI / 2;
-      p.scale.set(1.5 + (i % 3), .7 + (i % 2), 1);
+  building(x,z,w,d,h,palette='urban',style=0){
+    const colors=palette==='desert'?[0xb99b70,0xcbb58f,0x8e7658]:palette==='base'?[0x586653,0x707b68,0x414d43]:[0x646b68,0x777b75,0x8a8274];
+    const wall=this.mat('wall'+palette+style,colors[style%colors.length],.94),trim=this.mat('trim'+palette,0x343c39,.72,.18);
+    const glass=this.mat('glass'+palette,0x30464a,.22,.42),roof=this.mat('roof'+palette,palette==='desert'?0x66533f:0x303a36,.88,.12);
+    this.box(x,h/2,z,w,h,d,wall,true);
+    this.box(x,h+.13,z,w+.5,.26,d+.5,roof);
+    const front=z+d/2+.07;
+    this.box(x,.2,front,w,.4,.13,trim);
+    const floors=Math.max(1,Math.floor(h/2.8)),cols=Math.max(2,Math.floor(w/2.5));
+    for(let f=0;f<floors;f++)for(let i=0;i<cols;i++){
+      const wx=x-w/2+(i+.5)*w/cols,wy=1.35+f*2.55;if(wy>h-.6)continue;
+      this.box(wx,wy,front,.98,1.16,.12,trim);
+      this.box(wx,wy,front+.075,.78,.91,.035,glass);
+      this.box(wx,wy-.62,front+.14,1.08,.1,.28,trim);
+      if((i+f+style)%3===0){this.box(wx,wy+.62,front+.18,.84,.08,.18,roof);this.box(wx,wy+.91,front+.18,.84,.08,.18,trim);}
     }
-  }
-
-  road(type) {
-    const asphalt = this.mat('asphalt', type === 'desert' ? 0x756b58 : 0x292f30);
-    const line = this.mat('roadLine', 0xd0c8a7);
-    this.box(0, -.045, 0, 13, .07, 100, asphalt, false);
-    this.box(0, -.044, 0, 100, .07, 10, asphalt, false);
-    for (let z = -43; z < 44; z += 8) this.box(0, .002, z, .18, .018, 3.4, line, false);
-    for (let x = -43; x < 44; x += 8) this.box(x, .002, 0, 3.4, .018, .18, line, false);
-    const curb = this.mat('curb', type === 'desert' ? 0x988565 : 0x777a72);
-    this.box(-6.8, .05, 0, .35, .18, 100, curb, false);
-    this.box(6.8, .05, 0, .35, .18, 100, curb, false);
-    this.box(0, .05, -5.2, 100, .18, .35, curb, false);
-    this.box(0, .05, 5.2, 100, .18, .35, curb, false);
-  }
-
-  building(x, z, w, d, h, palette = 'urban') {
-    const wallColors = palette === 'desert' ? [0xb99b70, 0xc7ad82, 0x967b58] :
-      palette === 'base' ? [0x626d5a, 0x747c68, 0x4b584b] : [0x777b76, 0x666d6d, 0x89877c];
-    const wall = this.mat('wall' + palette + wallColors[0], wallColors[Math.abs(Math.floor(x + z)) % wallColors.length]);
-    const dark = this.mat('windowFrame', 0x252d2e, .56, .25);
-    const glass = this.mat('glass', 0x344c53, .25, .35);
-    const roof = this.mat('roof' + palette, palette === 'desert' ? 0x6f5943 : 0x353d3b);
-    this.box(x, h / 2, z, w, h, d, wall);
-    this.box(x, h + .12, z, w + .45, .24, d + .45, roof, false);
-    this.box(x, .18, z + d / 2 + .04, w, .36, .12, dark, false);
-    const floors = Math.max(1, Math.floor(h / 2.7));
-    const count = Math.max(2, Math.floor(w / 2.3));
-    for (let f = 0; f < floors; f++) {
-      for (let i = 0; i < count; i++) {
-        const wx = x - w / 2 + (i + .5) * w / count;
-        const wy = 1.15 + f * 2.55;
-        if (wy > h - .65) continue;
-        this.box(wx, wy, z + d / 2 + .075, .92, 1.05, .09, dark, false);
-        this.box(wx, wy, z + d / 2 + .13, .72, .82, .035, glass, false);
-        this.box(wx, wy - .58, z + d / 2 + .16, 1.05, .09, .18, roof, false);
-      }
+    const doorX=x+(style%2?-.28:.28);
+    this.box(doorX,1.05,front+.1,.9,2.1,.16,roof);
+    this.box(doorX+.26,1.05,front+.2,.035,.12,.025,this.mat('doorHandle',0xd0b47a,.45,.7));
+    this.box(x,h*.56,z-d/2-.07,w,h*.86,.13,trim);
+    for(const side of [-1,1])this.box(x+side*(w/2+.08),h*.53,z,.16,h*.92,d+.18,trim);
+    if(h>5){for(let i=0;i<Math.max(1,Math.floor(w/5));i++){const ax=x-w/2+1.5+i*4.5;this.box(ax,h+.52,z,.9,.55,.85,trim);this.box(ax,h+.83,z,.55,.12,.55,roof);}}
+    if(style===1||palette==='urban'){
+      this.box(x,2.9,front+.55,w*.72,.16,.95,roof);
+      for(let i=0;i<5;i++)this.box(x-w*.32+i*w*.16,2.55,front+.92,.07,.62,.07,trim);
     }
-    for (let side of [-1, 1]) {
-      this.box(x + side * (w / 2 + .08), h * .55, z, .14, h * .9, d + .15, dark, false);
+    if(style===2){for(let i=0;i<3;i++)this.box(x-w*.34+i*w*.34,h*.45,front+.28,.12,.9,.12,roof);}
+  }
+  container(x,z,color=0x45584a){
+    const body=this.mat('container'+color,color,.72,.28),rib=this.mat('containerRib',0x26312c,.65,.4);
+    this.box(x,1.35,z,7,2.7,2.7,body,true);
+    for(let i=-3;i<=3;i++){this.box(x+i*.92,1.35,z+1.39,.07,2.55,.09,rib);this.box(x+i*.92,1.35,z-1.39,.07,2.55,.09,rib);}
+    this.box(x,2.74,z,7.1,.08,2.8,rib);this.box(x,1.3,z+1.43,1.4,2.3,.05,this.mat('containerDoor',0x303b34));
+  }
+  sandbags(x,z,count=5,rows=1){const bag=this.mat('sandbag',0x898064);for(let r=0;r<rows;r++)for(let i=0;i<count;i++){const m=this.mesh(new THREE.BoxGeometry(1.05,.42,.55),bag,x+i*.92+(r%2)*.4,.25+r*.4,z);m.rotation.y=(i%2?.035:-.035);}}
+  tree(x,z,desert=false){const bark=this.mat('bark',0x514332),leaf=this.mat('leaf'+desert,desert?0x77754b:0x304b35);this.cylinder(x,.95,z,.18,.27,1.9,bark,7);if(desert){const c=this.sphere(x,2.3,z,1.3,.85,1.2,leaf);}else{this.mesh(new THREE.ConeGeometry(1.35,3.1,8),leaf,x,2.8,z);this.mesh(new THREE.ConeGeometry(1.05,2.5,8),leaf,x,3.8,z);}}
+  lamp(x,z){const metal=this.mat('lampMetal',0x303a37,.38,.68),glow=this.mat('lampGlow',0xe6d6a5,.35,.1);this.cylinder(x,3.4,z,.07,.11,6.8,metal,8);this.box(x+.75,6.55,z,1.5,.08,.1,metal);this.box(x+1.35,6.4,z,.42,.16,.35,glow);}
+  crate(x,z,size=1,color=0x5b604b){const wood=this.mat('crate'+color,color,.9),edge=this.mat('crateEdge',0x282e27,.8);this.box(x,size/2,z,size,size,size,wood,true);for(const s of [-1,1]){this.box(x+s*size*.34,size/2,z+size*.51,.07,size*.88,.06,edge);this.box(x,size/2,z+s*size*.34,size*.88,.07,.06,edge);}this.box(x,size+.025,z,size+.08,.06,size+.08,edge);}
+  barrel(x,z,color=0x59614e){const m=this.mat('barrel'+color,color,.68,.4),edge=this.mat('barrelBand',0x252c29,.48,.6);this.cylinder(x,.62,z,.43,.43,1.24,m,12);for(const y of [.28,.9])this.cylinder(x,y,z,.445,.445,.075,edge,12);this.box(x,.08,z,.72,.1,.72,edge);}
+  fence(x,z,length,axis='x'){const metal=this.mat('fenceMetal',0x414a43,.5,.65),wire=this.mat('fenceWire',0x68716a,.75,.5);const count=Math.floor(length/3);for(let i=0;i<=count;i++){const p=i*length/count;this.box(axis==='x'?x-length/2+p:x,.0+1.25,axis==='x'?z:z-length/2+p,.13,2.5,.13,metal);}for(const y of [.45,1.2,2.0])this.box(x,y,z,axis==='x'?length:.06,.055,axis==='x'?.06:length,wire);for(let i=0;i<count;i++){const p=(i+.5)*length/count;this.box(axis==='x'?x-length/2+p:x,1.25,axis==='x'?z:z-length/2+p,axis==='x'?.045:.045,2.35,axis==='x'? .045:.045,wire);}}
+  vehicle(x,z,rotation=0){
+    const g=new THREE.Group(),olive=this.mat('vehicleOlive',0x46513d,.68,.35),metal=this.mat('vehicleMetal',0x272f2c,.45,.65),glass=this.mat('vehicleGlass',0x344c51,.2,.55),rubber=this.mat('tire',0x151917,.98);
+    const part=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+    part(new THREE.BoxGeometry(4.4,1.05,2.2),olive,0,.9,0);part(new THREE.BoxGeometry(2.25,.9,1.85),metal,-.2,1.75,0);part(new THREE.BoxGeometry(1.95,.55,1.9),glass,-.2,1.8,0);
+    for(const s of [-1,1])for(const px of [-1.45,1.45]){const w=part(new THREE.CylinderGeometry(.48,.48,.32,14),rubber,px,.5,s*1.08);w.rotation.x=Math.PI/2;}
+    part(new THREE.BoxGeometry(.18,.16,2.35),metal,2.15,.8,0);part(new THREE.BoxGeometry(.3,.24,.3),metal,-1.9,1.0,0);
+    g.position.set(x,0,z);g.rotation.y=rotation;this.group.add(g);this.obstacles.push(new THREE.Box3().setFromObject(g));
+  }
+  tower(x,z){const steel=this.mat('towerSteel',0x343e3a,.52,.65),olive=this.mat('towerDeck',0x555f4c);this.box(x,2.7,z,3.8,.35,3.8,olive,true);for(const sx of [-1,1])for(const sz of [-1,1])this.box(x+sx*1.65,1.45,z+sz*1.65,.16,2.9,.16,steel);this.box(x,4.1,z,3.6,.16,3.6,steel);for(let i=0;i<4;i++)this.box(x,2.1+i*.55,z+1.9,.08,.48,.08,steel);this.box(x,5.0,z,1.1,1.4,1.1,olive);this.cylinder(x,6.0,z,.06,.06,1.2,steel,8);}
+  rubble(x,z){const stone=this.mat('rubble',0x55564e,.98);for(let i=0;i<9;i++){const a=i*2.4,r=.35+(i%3)*.4;const m=this.mesh(new THREE.DodecahedronGeometry(.35+(i%4)*.12,0),stone,x+Math.cos(a)*r,.15+(i%2)*.12,z+Math.sin(a)*r);m.rotation.set(i*.4,i*.8,i*.2);}}
+  build(type='urban'){
+    this.clear();this.materials={};const desert=type==='desert';
+    this.scene.background=new THREE.Color(desert?0xc6a77d:type==='base'?0x87918a:0x87918a);
+    this.scene.fog=new THREE.Fog(desert?0xc6a77d:type==='base'?0x87918a:0x87918a,55,155);
+    this.ground(type);this.road(type);
+    if(type==='urban'){
+      this.building(-22,-22,15,13,13,'urban',0);this.building(22,-22,15,13,10,'urban',1);this.building(-22,22,14,15,8,'urban',2);this.building(22,22,15,14,15,'urban',1);
+      this.building(-35,0,8,14,6,'urban',2);this.building(35,0,8,14,7,'urban',0);
+      this.container(-10,-23,0x52604d);this.container(11,22,0x53606a);
+      this.sandbags(-5,13,5,2);this.sandbags(18,-7,4,2);this.vehicle(-9,7,.25);this.vehicle(11,-9,Math.PI);
+      this.lamp(-13,-31);this.lamp(14,-31);this.lamp(-34,15);this.lamp(34,-15);this.lamp(-15,34);this.lamp(15,34);
+      this.box(-1,.5,-17,4,1,1.2,this.mat('busStop',0x39423c),true);this.box(-1,1.5,-17,4,.08,.1,this.mat('busGlass',0x52676a,.2,.3));
+      for(let i=0;i<7;i++){this.crate(-15+i%3*1.2,8+Math.floor(i/3)*1.2,.9,0x5a5846);if(i%2===0)this.rubble(15+i,13-i*.5);}
+      this.barrel(-17,-10);this.barrel(-16,-10);this.fence(0,37,45,'x');
+      for(const [x,z] of [[-31,-10],[30,12],[-31,28],[31,-29],[-12,32],[14,-34]])this.tree(x,z,false);
+    }else if(type==='base'){
+      this.building(-27,-24,18,15,7,'base',1);this.building(27,23,18,15,8,'base',0);this.building(-31,25,11,13,5,'base',2);
+      this.box(0,2.5,-32,18,5,12,this.mat('hangar',0x4d584d),true);this.box(0,5.05,-32,18.5,.22,12.5,this.mat('hangarRoof',0x333d37));
+      this.box(0,1.7,-25.85,9,3.3,.18,this.mat('hangarDoor',0x252f2b));
+      this.container(-12,-22,0x4b5b50);this.container(13,23,0x5b5d50);this.sandbags(-8,8,7,2);this.sandbags(16,-8,6,2);
+      this.fence(0,-42,84,'x');this.fence(-42,0,84,'z');this.fence(42,0,84,'z');this.tower(-34,-33);this.tower(34,32);
+      this.vehicle(-9,13,.2);this.vehicle(12,-15,Math.PI);this.lamp(-18,0);this.lamp(18,0);
+      this.crate(-4,-9,1.2);this.crate(-2.7,-9,1.2);this.barrel(4,12);this.barrel(5,12,0x5a4938);
+      this.cylinder(0,7,-17,.55,.8,14,this.mat('radar',0x424b43),10);
+      for(let i=0;i<12;i++){const x=-36+i*6;this.box(x,1.1,39,.5,2.2,.5,this.mat('bollard',0x454c43));}
+    }else{
+      this.building(-23,-23,14,13,5,'desert',0);this.building(23,-23,14,13,7,'desert',1);this.building(-23,23,13,14,6,'desert',2);this.building(23,23,15,14,5,'desert',0);this.building(0,-36,17,9,4.5,'desert',1);
+      this.container(-10,18,0x71634c);this.sandbags(7,-8,6,2);this.vehicle(-8,7,.6);this.tower(31,-31);this.tower(-32,30);
+      this.cylinder(0,5,-27,.55,.8,10,this.mat('waterTower',0x5b6258),8);
+      for(let i=0;i<36;i++){const x=Math.sin(i*17.2)*46,z=Math.cos(i*9.4)*46;if(Math.abs(x)<10&&Math.abs(z)<10)continue;this.tree(x,z,true);}
+      for(let i=0;i<20;i++){const x=Math.sin(i*6.7)*38,z=Math.cos(i*4.9)*38;this.rubble(x,z);}
+      this.barrel(-16,-12,0x65513c);this.barrel(-15,-12,0x65513c);this.crate(13,15,1.1,0x65513c);
+      this.fence(0,40,65,'x');this.lamp(-16,-30);this.lamp(18,30);
     }
-    this.box(x, h + .38, z, .65, .28, .65, dark, false);
+    this.obstacles=this.obstacles.filter(Boolean);
   }
-
-  tree(x, z, desert = false) {
-    const bark = this.mat('bark', desert ? 0x65533d : 0x514332);
-    const leaves = this.mat('leaves' + desert, desert ? 0x73764b : 0x344d35);
-    this.cylinder(x, .95, z, .18, .27, 1.9, bark, 7);
-    if (desert) {
-      const crown = this.mesh(new THREE.SphereGeometry(1.15, 7, 6), leaves, x, 2.25, z);
-      crown.scale.set(1.1, .8, 1.1);
-    } else {
-      this.mesh(new THREE.ConeGeometry(1.45, 3.2, 7), leaves, x, 3.0, z);
-      this.mesh(new THREE.ConeGeometry(1.15, 2.5, 7), leaves, x, 4.0, z);
-    }
-  }
-
-  streetLight(x, z) {
-    const metal = this.mat('lampMetal', 0x333b39, .4, .65);
-    const lamp = this.mat('lampGlow', 0xe2d6a9, .3, .1);
-    this.cylinder(x, 3.3, z, .07, .1, 6.6, metal, 8);
-    const arm = this.box(x + .7, 6.45, z, 1.45, .09, .09, metal, false);
-    this.box(x + 1.3, 6.32, z, .45, .13, .35, lamp, false);
-  }
-
-  container(x, z, color = 0x45584a) {
-    const body = this.mat('container' + color, color, .75, .25);
-    this.box(x, 1.35, z, 7, 2.7, 2.7, body);
-    const rib = this.mat('containerRib', 0x26332d, .7, .35);
-    for (let i = -3; i <= 3; i++) this.box(x + i * .92, 1.35, z + 1.38, .07, 2.55, .08, rib, false);
-    this.box(x, 2.74, z, 7.1, .08, 2.8, rib, false);
-  }
-
-  sandbags(x, z, count = 5) {
-    const bag = this.mat('sandbag', 0x8a8062);
-    for (let i = 0; i < count; i++) {
-      const m = this.mesh(new THREE.BoxGeometry(1.05, .42, .55), bag, x + i * .92, .28, z);
-      m.rotation.y = (i % 2 ? .04 : -.04);
-    }
-  }
-
-  addVehicle(x, z, metal, olive) {
-    const v = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.3, 1.05, 2.25), olive);
-    body.position.y = .95; v.add(body);
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.25, .85, 1.85), metal);
-    cabin.position.set(-.15, 1.75, 0); v.add(cabin);
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(1.9, .5, 1.9), this.mat('vehicleGlass', 0x354a4c, .25, .3));
-    glass.position.set(-.15, 1.8, 0); v.add(glass);
-    for (const s of [-1, 1]) for (let i = -1; i <= 1; i += 2) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, .32, 12), metal);
-      wheel.rotation.x = Math.PI / 2; wheel.position.set(i * 1.35, .55, s * 1.12); v.add(wheel);
-    }
-    v.position.set(x, 0, z); this.group.add(v);
-    this.obstacles.push(new THREE.Box3().setFromObject(v));
-  }
-
-  build(type = 'urban') {
-    this.clear();
-    this.materials = {};
-    const desert = type === 'desert';
-    this.scene.background = new THREE.Color(desert ? 0xc4a77e : type === 'base' ? 0x87918a : 0x929b9b);
-    this.scene.fog = new THREE.Fog(desert ? 0xc4a77e : 0x929b9b, 48, 145);
-    this.ground(type);
-    this.road(type);
-    const metal = this.mat('metal', 0x303936, .48, .55);
-    const olive = this.mat('olive', 0x4c5942);
-    if (type === 'urban') {
-      this.building(-21, -21, 13, 12, 12, 'urban');
-      this.building(22, -22, 14, 12, 9, 'urban');
-      this.building(-22, 22, 13, 14, 8, 'urban');
-      this.building(22, 22, 14, 13, 14, 'urban');
-      this.building(-34, 0, 8, 13, 6, 'urban');
-      this.building(34, 0, 8, 13, 7, 'urban');
-      this.container(-10, -22, 0x52604d);
-      this.container(10, 22, 0x53606a);
-      this.sandbags(-5, 13, 5); this.sandbags(18, -7, 4);
-      this.addVehicle(-8, 7, metal, olive); this.addVehicle(11, -9, metal, olive);
-      for (const [x,z] of [[-13,-31],[14,-31],[-34,15],[34,-15],[-15,34],[15,34]]) this.streetLight(x,z);
-    } else if (type === 'base') {
-      this.building(-25, -23, 18, 14, 7, 'base');
-      this.building(25, 22, 16, 14, 8, 'base');
-      this.building(-30, 25, 10, 12, 5, 'base');
-      this.container(-12, -23, 0x4b5b50); this.container(12, 23, 0x5b5d50);
-      this.box(0, 2.2, -32, 14, 4.4, 8, olive);
-      this.box(0, 4.5, -32, 14.5, .25, 8.5, metal, false);
-      this.sandbags(-8, 8, 7); this.sandbags(16, -8, 6);
-      for (let x=-38; x<=38; x+=4) {
-        this.cylinder(x, 1.15, -40, .07, .07, 2.3, metal, 6);
-        this.cylinder(x, 1.15, 40, .07, .07, 2.3, metal, 6);
-      }
-      this.addVehicle(-9, 13, metal, olive); this.addVehicle(12, -15, metal, olive);
-      this.box(-39, 1.4, 0, .4, 2.8, 80, metal); this.box(39, 1.4, 0, .4, 2.8, 80, metal);
-    } else {
-      this.building(-22, -22, 13, 12, 5, 'desert');
-      this.building(22, -22, 13, 12, 7, 'desert');
-      this.building(-22, 22, 12, 13, 6, 'desert');
-      this.building(22, 22, 14, 13, 5, 'desert');
-      this.building(0, -35, 16, 9, 4.5, 'desert');
-      this.container(-10, 18, 0x71634c);
-      this.sandbags(7, -8, 6);
-      this.addVehicle(-8, 7, metal, olive);
-      this.cylinder(0, 5, -27, .55, .8, 10, metal, 8);
-      for (let i=0;i<28;i++) {
-        const x=Math.sin(i*17.2)*39, z=Math.cos(i*9.4)*39;
-        if (Math.abs(x)<10 && Math.abs(z)<10) continue;
-        this.tree(x,z,true);
-      }
-      for (let i=0;i<10;i++) {
-        const x=Math.sin(i*8.2)*37,z=Math.cos(i*5.7)*37;
-        if (Math.abs(x)>9 || Math.abs(z)>9) this.tree(x,z,true);
-      }
-    }
-    if (type !== 'desert') {
-      for (let i=0;i<22;i++) {
-        const x=Math.sin(i*13.7)*39,z=Math.cos(i*8.3)*39;
-        if (Math.abs(x)<9 || Math.abs(z)<9) continue;
-        this.tree(x,z,false);
-      }
-    }
-    this.obstacles = this.obstacles.filter(Boolean);
-  }
-
-  spawnEnemies(Enemy, count, difficulty) {
-    for (let i=0;i<count;i++) {
-      const a=i/count*Math.PI*2, r=19+(i%3)*5;
-      this.enemies.push(new Enemy(this.scene,Math.sin(a)*r,Math.cos(a)*r,1,difficulty));
-    }
-  }
-
-  disposeObject(root) {
-    if (!root) return;
-    const geometries=new Set(), materials=new Set();
-    root.traverse(o=>{
-      if(o.geometry) geometries.add(o.geometry);
-      if(o.material) for(const m of Array.isArray(o.material)?o.material:[o.material]) if(m) materials.add(m);
-    });
-    for(const g of geometries) g.dispose();
-    for(const m of materials) m.dispose();
-  }
-
-  dispose() {
-    if(this.group){this.scene.remove(this.group);this.disposeObject(this.group);this.group=null;}
-    for(const e of this.enemies){this.scene.remove(e.group);this.disposeObject(e.group);}
-    this.enemies=[];this.obstacles=[];this.materials={};
-  }
-
-  clear() {
-    this.dispose();
-    this.group=new THREE.Group();
-    this.scene.add(this.group);
-  }
+  spawnEnemies(Enemy,count,difficulty){for(let i=0;i<count;i++){const a=i/count*Math.PI*2,r=19+(i%3)*5;this.enemies.push(new Enemy(this.scene,Math.sin(a)*r,Math.cos(a)*r,1,difficulty));}}
+  disposeObject(root){if(!root)return;const geometries=new Set(),materials=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
+  dispose(){if(this.group){this.scene.remove(this.group);this.disposeObject(this.group);this.group=null;}for(const e of this.enemies){this.scene.remove(e.group);this.disposeObject(e.group);}this.enemies=[];this.obstacles=[];this.materials={};}
+  clear(){this.dispose();this.group=new THREE.Group();this.scene.add(this.group);}
 }
