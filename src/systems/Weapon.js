@@ -12,9 +12,9 @@ cyl(p,m,x,y,z,r,len,axis='z'){const o=new THREE.Mesh(new THREE.CylinderGeometry(
 buildModel(){
 this.group.clear();const k=this.data.kind,g=this.group;
 const steel=this.mat(0x505854,.88,.26),dark=this.mat(0x151b19,.35,.42),poly=this.mat(0x343e35,.08,.86),rubber=this.mat(0x202521,.02,.96),olive=this.mat(0x626b4d,.18,.7),glass=this.mat(0x86b5ad,.72,.13),accent=this.mat(0x8b927c,.55,.4);
+const y=-.29,z=k==='sniper'?-.78:k==='melee'?-.55:k==='smg'?-.57:k==='pistol'?-.47:-.64;
 const pistol=k==='pistol',sniper=k==='sniper',shotgun=k==='shotgun',smg=k==='smg';
 if(k==='melee'){this.box(g,rubber,.32,y-.12,z+.12,.11,.22,.18);this.box(g,steel,.32,y+.015,z-.25,.075,.055,.62);this.box(g,accent,.32,y+.015,z-.57,.09,.035,.16);this.box(g,dark,.32,y-.12,z+.2,.14,.18,.13);this.muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.01,.01,3),new THREE.MeshBasicMaterial({color:0xffffff}));this.muzzleFlash.visible=false;g.add(this.muzzleFlash);this.flashLight=new THREE.PointLight(0xffffff,0,0);g.add(this.flashLight);this.group.position.set(0,0,0);return;}
-const y=-.29,z=sniper?-.78:shotgun?-.68:smg?-.57:pistol?-.47:-.64;
 const receiver=sniper?1.12:shotgun?.92:smg?.68:pistol?.44:.82;
 const barrel=sniper?1.28:shotgun?.82:smg?.46:pistol?.29:.76;
 const width=pistol?.14:.19;
