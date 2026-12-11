@@ -12,7 +12,7 @@ Abra o repositório pelo GitHub Pages (Settings → Pages → Deploy from branch
 ## Conteúdo desta primeira versão
 - Menu principal, seleção de mapa e modo.
 - Três ambientes procedurais: Zona Urbana, Base Militar e Deserto.
-- Cinco classes de armas com munição, cadência, recarga e efeitos sonoros sintetizados.
+- Cinco modelos de armas em primeira pessoa com silhuetas e acessórios distintos, munição, cadência, recuo visual, clarão de disparo e mira aproximada.
 - Bots com perseguição, ataque e vida.
 - HUD, pausa, configurações salvas localmente e controles touch.
 
