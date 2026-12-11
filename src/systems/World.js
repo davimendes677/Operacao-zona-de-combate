@@ -148,7 +148,7 @@ export class World {
     // Low-poly military transport plane for the insertion flyover.
     this.plane=new THREE.Group();
     const fuselage=this.mat('planeBody',0x39483c,.72,.28),wing=this.mat('planeWing',0x29352d,.72,.25),glass=this.mat('planeGlass',0x253b40,.22,.5);
-    const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);this.plane.add(m);};
+    const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);this.plane.add(m);return m;};
     const body=part(new THREE.CylinderGeometry(.72,.52,11,10),fuselage,0,0,0);body.rotation.x=Math.PI/2;
     const wings= new THREE.Mesh(new THREE.BoxGeometry(17,.22,2.3),wing);wings.position.set(0,.15,-.4);this.plane.add(wings);
     part(new THREE.BoxGeometry(5,.18,1.5),wing,0,.15,4.5);
