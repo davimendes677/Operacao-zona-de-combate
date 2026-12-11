@@ -1,10 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 export const WEAPONS=[
 {name:'Fuzil de assalto',kind:'rifle',damage:28,rate:170,mag:30,reserve:120,spread:.018},
-{name:'Submetralhadora',kind:'smg',damage:18,rate:85,mag:35,reserve:140,spread:.035},
-{name:'Espingarda',kind:'shotgun',damage:13,rate:700,mag:8,reserve:40,spread:.12,pellets:8},
-{name:'Rifle de precisão',kind:'sniper',damage:100,rate:900,mag:5,reserve:25,spread:.002},
-{name:'Pistola',kind:'pistol',damage:25,rate:300,mag:15,reserve:60,spread:.025}];
+{name:'Submetralhadora',kind:'smg',damage:19,rate:95,mag:35,reserve:140,spread:.032},
+{name:'Rifle de precisão',kind:'sniper',damage:100,rate:850,mag:5,reserve:25,spread:.002},
+{name:'Faca de combate',kind:'melee',damage:100,rate:430,mag:0,reserve:0,spread:0}];
 export class Weapon{
 constructor(scene,camera,audio){this.scene=scene;this.camera=camera;this.audio=audio;this.index=0;this.last=0;this.reloadUntil=0;this.recoil=0;this.flashUntil=0;this.aiming=false;this.ammo=WEAPONS.map(w=>({mag:w.mag,reserve:w.reserve}));this.group=new THREE.Group();camera.add(this.group);this.buildModel();}
 mat(c,m=.2,r=.6){return new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});}
@@ -14,6 +13,7 @@ buildModel(){
 this.group.clear();const k=this.data.kind,g=this.group;
 const steel=this.mat(0x505854,.88,.26),dark=this.mat(0x151b19,.35,.42),poly=this.mat(0x343e35,.08,.86),rubber=this.mat(0x202521,.02,.96),olive=this.mat(0x626b4d,.18,.7),glass=this.mat(0x86b5ad,.72,.13),accent=this.mat(0x8b927c,.55,.4);
 const pistol=k==='pistol',sniper=k==='sniper',shotgun=k==='shotgun',smg=k==='smg';
+if(k==='melee'){this.box(g,rubber,.32,y-.12,z+.12,.11,.22,.18);this.box(g,steel,.32,y+.015,z-.25,.075,.055,.62);this.box(g,accent,.32,y+.015,z-.57,.09,.035,.16);this.box(g,dark,.32,y-.12,z+.2,.14,.18,.13);this.muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.01,.01,3),new THREE.MeshBasicMaterial({color:0xffffff}));this.muzzleFlash.visible=false;g.add(this.muzzleFlash);this.flashLight=new THREE.PointLight(0xffffff,0,0);g.add(this.flashLight);this.group.position.set(0,0,0);return;}
 const y=-.29,z=sniper?-.78:shotgun?-.68:smg?-.57:pistol?-.47:-.64;
 const receiver=sniper?1.12:shotgun?.92:smg?.68:pistol?.44:.82;
 const barrel=sniper?1.28:shotgun?.82:smg?.46:pistol?.29:.76;
@@ -71,6 +71,6 @@ get data(){return WEAPONS[this.index];}get ammoNow(){return this.ammo[this.index
 select(i){this.index=(i+WEAPONS.length)%WEAPONS.length;this.recoil=0;this.reloadUntil=0;this.buildModel();}
 next(){this.select(this.index+1);}setAiming(v){this.aiming=!!v;}
 update(now){this.recoil=THREE.MathUtils.damp(this.recoil,0,15,1/60);this.group.position.set(this.aiming?-.12:0,this.aiming?.015:0,this.recoil+(this.aiming?-.13:0));this.group.rotation.x=-this.recoil*.8;const flash=now<this.flashUntil;this.muzzleFlash.visible=flash;this.flashLight.intensity=flash?2.8:0;}
-fire(now,shoot){const w=this.data,a=this.ammoNow;if(now-this.last<w.rate||a.mag<=0||now<this.reloadUntil)return false;this.last=now;a.mag--;this.recoil=Math.min(this.recoil+.075,.19);this.flashUntil=now+48;this.audio.shot(w.kind);const origin=this.camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();this.camera.getWorldDirection(dir);for(let i=0;i<(w.pellets||1);i++){const d=dir.clone().add(new THREE.Vector3((Math.random()-.5)*w.spread,(Math.random()-.5)*w.spread,0)).normalize();shoot(origin,d,w.damage);}return true;}
-reload(now){const a=this.ammoNow,w=this.data;if(a.mag===w.mag||a.reserve<=0||now<this.reloadUntil)return;this.reloadUntil=now+1350;this.audio.reload();const index=this.index;setTimeout(()=>{if(this.index!==index)return;const current=this.ammoNow,need=this.data.mag-current.mag,take=Math.min(need,current.reserve);current.mag+=take;current.reserve-=take;},1350);}
+fire(now,shoot){const w=this.data,a=this.ammoNow;if(now-this.last<w.rate||(w.kind!=='melee'&&a.mag<=0)||now<this.reloadUntil)return false;this.last=now;if(w.kind!=='melee')a.mag--;this.recoil=Math.min(this.recoil+.075,.19);this.flashUntil=now+48;this.audio.shot(w.kind);const origin=this.camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();this.camera.getWorldDirection(dir);for(let i=0;i<(w.pellets||1);i++){const d=dir.clone().add(new THREE.Vector3((Math.random()-.5)*w.spread,(Math.random()-.5)*w.spread,0)).normalize();shoot(origin,d,w.damage);}return true;}
+reload(now){const a=this.ammoNow,w=this.data;if(w.kind==='melee'||a.mag===w.mag||a.reserve<=0||now<this.reloadUntil)return;this.reloadUntil=now+1350;this.audio.reload();const index=this.index;setTimeout(()=>{if(this.index!==index)return;const current=this.ammoNow,need=this.data.mag-current.mag,take=Math.min(need,current.reserve);current.mag+=take;current.reserve-=take;},1350);}
 }
