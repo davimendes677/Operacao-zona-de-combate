@@ -1,12 +1,37 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10150f"><title>Operação Zona de Combate</title><link rel="stylesheet" href="./styles.css"></head>
-<body><div id="app"><canvas id="game"></canvas><section id="menu" class="screen"><div class="menu-bg"></div><header class="menu-topbar"><div class="profile-chip"><span class="profile-avatar">OP</span><span><b>OPERADOR</b><small>RECRUTA • NÍVEL 01</small></span></div><div class="top-status"><span>● ONLINE</span><span>OPERAÇÃO 01</span></div></header><div class="brand"><div class="eyebrow">FPS TÁTICO • TEMPORADA 01</div><h1>OPERAÇÃO <span>ZONA DE</span><br>COMBATE</h1><p>ENTRE NA ZONA. CUMPRA A MISSÃO.</p><div class="menu-season">MISSÃO ATIVA <b>DOMÍNIO TOTAL</b></div></div><div class="operator-caption"><span>UNIDADE DE ELITE</span><b>ATIRADOR TÁTICO</b><small>EQUIPAMENTO PADRÃO • CLASSE ASSALTO</small></div><nav class="menu-actions"><button id="play" class="primary">▶ &nbsp; JOGAR</button><button id="multiplayer">◎ &nbsp; MULTIJOGADOR <small>EM DESENVOLVIMENTO</small></button><button id="loadout">▣ &nbsp; ARMAMENTO</button><button id="settings">⚙ &nbsp; CONFIGURAÇÕES</button><button id="credits">ⓘ &nbsp; CRÉDITOS</button></nav><div class="menu-bottom"><span class="menu-foot-left">OPZC // BUILD 0.3.0</span><span class="menu-foot-center">SELECIONE SUA MISSÃO</span><span class="menu-foot-right">FPS TÁTICO • SINGLE PLAYER</span></div></section>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10150f"><title>Operação Zona de Combate</title><link rel="stylesheet" href="./styles.css?v=20261211-9"></head>
+<body><div id="app"><canvas id="game"></canvas><section id="menu" class="screen">
+<div class="menu-atmosphere"></div><div class="menu-grid"></div>
+<header class="menu-topbar">
+ <div class="brand-lockup"><div class="brand-mark">OP<span>Z</span></div><div><b>OPERAÇÃO ZONA DE COMBATE</b><small>UNIDADE DE OPERAÇÕES ESPECIAIS</small></div></div>
+ <div class="top-status"><span class="online-dot"></span> SERVIDOR LOCAL <i></i> TEMPORADA 01</div>
+ <div class="profile-chip"><span class="profile-avatar">01</span><span><b>OPERADOR</b><small>RECRUTA • NÍVEL 01</small></span></div>
+</header>
+<div class="menu-main">
+ <div class="menu-left">
+  <div class="eyebrow"><span class="eyebrow-line"></span> FPS TÁTICO • OPERAÇÃO 001</div>
+  <div class="hero-title"><span>CAMPO DE</span><strong>BATALHA</strong><small>COMEÇA AQUI.</small></div>
+  <p class="hero-copy">Escolha sua zona de combate. Prepare seu equipamento.<br>Entre em operação.</p>
+  <div class="mission-panel"><div class="mission-top"><span>MISSÃO EM DESTAQUE</span><b><i></i> DISPONÍVEL</b></div><h2>DOMÍNIO TOTAL</h2><p>Elimine as forças hostis e controle a área de operações.</p><div class="mission-meta"><span>TIPO <b>COMBATE TÁTICO</b></span><span>AMEAÇA <b>MODERADA</b></span></div></div>
+  <div class="menu-actions">
+   <button id="play" class="primary"><span class="button-icon">▶</span><span>INICIAR OPERAÇÃO<small>ESCOLHER MAPA E MODO</small></span><b>→</b></button>
+   <div class="secondary-actions"><button id="loadout"><span>▣</span> ARSENAL</button><button id="settings"><span>⚙</span> AJUSTES</button><button id="credits"><span>ⓘ</span> SOBRE</button></div>
+  </div>
+ </div>
+ <div class="menu-right">
+  <div class="operator-stage"><div class="stage-ring"></div><div class="stage-crosshair">+</div><div class="operator-tag"><span>OPERADOR SELECIONADO</span><b>UNIDADE ALFA</b></div></div>
+  <div class="operator-info"><div><small>CLASSE DE COMBATE</small><b>ASSALTO</b></div><div><small>STATUS</small><b class="ready">PRONTO PARA MISSÃO</b></div></div>
+ </div>
+</div>
+<div class="map-strip"><div class="map-strip-title"><span>01 / ZONAS DE COMBATE</span><small>SELECIONE UM MAPA NA PREPARAÇÃO</small></div><div class="map-preview"><div class="map-card urban"><span>01</span><b>ZONA URBANA</b><small>COMBATE EM RUAS E EDIFÍCIOS</small></div><div class="map-card base"><span>02</span><b>BASE MILITAR</b><small>INSTALAÇÃO ESTRATÉGICA</small></div><div class="map-card desert"><span>03</span><b>DESERTO</b><small>OPERAÇÃO EM TERRENO ABERTO</small></div></div></div>
+<footer class="menu-bottom"><span>OPZC <b>BUILD 0.4.0</b></span><span>PROJETO INDEPENDENTE • SINGLE PLAYER</span><span>PREPARADO PARA COMBATE <i></i></span></footer>
+</section>
 <section id="panel" class="screen hidden"><div class="panel-card"><button id="back" class="back">← VOLTAR</button><div id="panel-content"></div></div></section>
 <section id="loading" class="screen hidden"><div class="loader-box"><div class="eyebrow">PREPARANDO OPERAÇÃO</div><h2 id="loading-title">CARREGANDO ÁREA</h2><div class="progress"><i id="progress"></i></div><p id="progress-text">0%</p></div></section>
 <div id="hud" class="hidden"><div class="hud-top"><span>OPERAÇÃO // <b id="map-name">ZONA URBANA</b></span><span>ELIMINAÇÕES <b id="kills">0</b></span></div><div class="crosshair">+</div><div class="hud-bottom"><div class="health"><span>VIDA</span><b id="health">100</b><div><i id="health-bar"></i></div></div><div class="ammo"><strong id="weapon-name">FUZIL DE ASSALTO</strong><b><span id="mag">30</span><small> / </small><span id="reserve">120</span></b></div></div><button id="pause" class="pause">Ⅱ</button></div>
 <div id="touch" class="hidden"><div id="stick" class="stick"><i></i></div><div class="touch-actions"><button data-action="jump">↑</button><button data-action="reload">↻</button><button data-action="aim">⌖</button><button data-action="crouch">↓</button><button data-action="switch">⇄</button><button data-action="fire" class="fire">FIRE</button></div></div>
 <section id="pause-screen" class="screen hidden"><div class="panel-card"><div class="eyebrow">OPERAÇÃO EM PAUSA</div><h2>PAUSADO</h2><button id="resume" class="primary">CONTINUAR</button><button id="restart">REINICIAR MISSÃO</button><button id="quit">VOLTAR AO MENU</button></div></section>
-<div id="toast" class="toast hidden"></div></div><script type="module" src="./src/main.js?v=20261211-8"></script><script>
+<div id="toast" class="toast hidden"></div></div><script type="module" src="./src/main.js?v=20261211-9"></script><script>
 window.__opzcShowError = function(stage, error) {
   let box = document.getElementById('fatal-error');
   if (!box) {
