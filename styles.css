@@ -25,3 +25,28 @@
 .touch-actions .fire{border-radius:50%;background:linear-gradient(145deg,#b44f3b,#772d25);border:2px solid #e8a18b;font-size:13px;font-weight:900}
 #hud .pause{background:rgba(13,22,16,.9);border:1px solid #9aaa7c;border-radius:8px}
 @media(max-width:700px){.weapon-slots{bottom:112px;gap:4px}.weapon-slots button{min-width:55px;height:42px;padding:3px 5px}.weapon-slots button span{font-size:7px}.touch-actions{grid-template-columns:repeat(3,45px);gap:6px}.touch-actions button{width:45px;height:45px}.hud-bottom{bottom:170px}}
+
+/* OPZC 0.6.0 tactical HUD refresh */
+#hud .hud-top{padding:10px 14px;background:linear-gradient(90deg,rgba(8,14,11,.78),rgba(8,14,11,.18));border-bottom:1px solid rgba(196,220,151,.24);font-weight:700}
+#hud .hud-bottom .health,#hud .hud-bottom .ammo{padding:9px 12px;background:linear-gradient(135deg,rgba(9,15,12,.82),rgba(9,15,12,.36));border:1px solid rgba(180,204,139,.3);border-radius:5px}
+#hud .weapon-slots{bottom:104px;z-index:8;gap:5px}
+#hud .weapon-slots button{min-width:74px;height:49px;border-radius:4px;background:linear-gradient(160deg,rgba(23,34,27,.96),rgba(8,14,11,.94));border:1px solid rgba(173,196,137,.55);box-shadow:0 4px 14px #0008}
+#hud .weapon-slots button.active{background:linear-gradient(160deg,#d4ed8a,#8cae4e);border-color:#f0ffd0}
+#touch .touch-actions{grid-template-columns:repeat(3,58px);gap:7px}
+#touch .touch-actions button{width:58px;height:53px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px;background:linear-gradient(150deg,rgba(30,43,34,.95),rgba(8,14,11,.94));border:1px solid rgba(190,211,158,.62);box-shadow:0 4px 12px #0009;backdrop-filter:blur(5px)}
+#touch .touch-actions button b{font:800 19px 'Barlow Condensed';line-height:19px;color:#e9f0df}
+#touch .touch-actions button small{font:700 7px Rajdhani;letter-spacing:.6px;color:#c4d1b7}
+#touch .touch-actions button.fire{border-radius:50%;width:62px;height:62px;background:radial-gradient(circle at 35% 25%,#d27659,#812f25 72%);border:2px solid #efb39d}
+#touch .touch-actions button.fire b{font-size:15px}
+#touch .touch-actions button:active{filter:brightness(1.5);transform:scale(.94)}
+@media(max-width:700px){
+ #hud .weapon-slots{bottom:122px;gap:3px}
+ #hud .weapon-slots button{min-width:55px;height:42px;padding:2px 4px}
+ #hud .weapon-slots button b{font-size:13px}
+ #hud .weapon-slots button span{font-size:7px}
+ #hud .hud-bottom{bottom:168px}
+ #touch .touch-actions{grid-template-columns:repeat(3,50px);gap:5px;right:12px;bottom:22px}
+ #touch .touch-actions button{width:50px;height:47px}
+ #touch .touch-actions button small{font-size:6px}
+ #touch .touch-actions button.fire{width:55px;height:55px}
+}
