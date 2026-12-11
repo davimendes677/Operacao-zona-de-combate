@@ -1,16 +1,9 @@
 name: Gerar APK Android
 
+# APK pausado por enquanto. Reativar o gatilho push somente quando o projeto
+# estiver pronto para iniciar a etapa Android, daqui a alguns meses.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'styles.css'
-      - 'src/**'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
