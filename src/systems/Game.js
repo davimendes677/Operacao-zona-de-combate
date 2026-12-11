@@ -23,7 +23,7 @@ if(!world||typeof world.build!=='function')throw new Error('World foi carregado 
 this.world=world;world.build(options.map);
 await step(48,'CONSTRUINDO MAPA');
 this.player=new Player(this.camera,world);
-this.weapon=new Weapon(this.scene,this.camera,this.audio);try{const savedWeapon=Number(localStorage.getItem("opzc-weapon")||0);if(Number.isInteger(savedWeapon)&&savedWeapon>=0&&savedWeapon<4)this.weapon.select(savedWeapon);}catch{}
+this.weapon=new Weapon(this.scene,this.camera,this.audio);document.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('active',Number(b.dataset.slot)===0));try{const savedWeapon=Number(localStorage.getItem("opzc-weapon")||0);if(Number.isInteger(savedWeapon)&&savedWeapon>=0&&savedWeapon<4)this.weapon.select(savedWeapon);}catch{}
 await step(70,'PREPARANDO ARMAMENTO');
 if(options.mode!=='training')world.spawnEnemies(Enemy,options.mode==='tdm'?12:10,options.difficulty);
 await step(88,'POSICIONANDO UNIDADE');
@@ -47,7 +47,7 @@ update(dt,now){const keys=window.__opzcInput?.keys||{};let x=(keys.KeyD?1:0)-(ke
 look(dx,dy){if(!this.player||!this.running||this.paused)return;this.player.look(dx,dy,this.settings.sensitivity||1);}
 fire(){if(!this.running||this.paused||!this.weapon)return;const fired=this.weapon.fire(performance.now(),(origin,dir,damage)=>{const ray=new THREE.Raycaster(origin,dir,0,this.weapon.data.kind==='melee'?2.8:90);const targets=this.world.enemies.filter(e=>e.alive).map(e=>e.group.children[0]);const hits=ray.intersectObjects(targets,false);if(hits.length){const obj=hits[0].object;const enemy=this.world.enemies.find(e=>e.group===obj.parent);if(enemy&&enemy.damage(damage)){this.kills++;this.updateHud();if(this.options.mode==='training')return;if(this.world.enemies.every(e=>!e.alive))this.end(true);}}});if(fired)this.updateHud();}
 reload(){if(this.weapon){this.weapon.reload(performance.now());setTimeout(()=>this.updateHud(),1400);}}
-selectWeapon(i){if(this.weapon&&i>=0&&i<WEAPONS.length){this.weapon.select(i);this.updateHud();}}
+selectWeapon(i){if(this.weapon&&i>=0&&i<WEAPONS.length){this.weapon.select(i);document.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('active',Number(b.dataset.slot)===i));this.updateHud();}}
 nextWeapon(){if(this.weapon){this.weapon.next();this.updateHud();}}
 updateHud(){if(!this.player||!this.weapon)return;const a=this.weapon.ammoNow;document.querySelector('#health').textContent=this.player.health;document.querySelector('#health-bar').style.width=this.player.health+'%';document.querySelector('#mag').textContent=a.mag;document.querySelector('#reserve').textContent=a.reserve;document.querySelector('#weapon-name').textContent=this.weapon.data.name.toUpperCase();document.querySelector('#kills').textContent=this.kills;document.querySelector('#map-name').textContent=({urban:'ZONA URBANA',base:'BASE MILITAR',desert:'DESERTO'})[this.options.map];}
 togglePause(){if(!this.running)return;if(this.paused)this.resume();else{this.paused=true;document.querySelector('#pause-screen').classList.remove('hidden');document.exitPointerLock?.();}}
