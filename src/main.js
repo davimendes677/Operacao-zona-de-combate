@@ -1,7 +1,7 @@
-import { Game } from './systems/Game.js?v=20261211-9';
-import { Menu } from './systems/Menu.js?v=20261211-9';
-import { Input } from './systems/Input.js?v=20261211-9';
-import { AudioSystem } from './systems/Audio.js?v=20261211-9';
+import { Game } from './systems/Game.js?v=20261211-10';
+import { Menu } from './systems/Menu.js?v=20261211-10';
+import { Input } from './systems/Input.js?v=20261211-10';
+import { AudioSystem } from './systems/Audio.js?v=20261211-10';
 
 try {
   const audio = new AudioSystem();
