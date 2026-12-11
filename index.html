@@ -16,7 +16,7 @@ window.__opzcShowError = function(stage, error) {
     document.body.appendChild(box);
   }
   const detail = error && (error.stack || error.message) ? (error.stack || error.message) : String(error);
-  box.textContent = 'ERRO DO OPERAÇÃO ZONA DE COMBATE\\nEtapa: ' + stage + '\\n\\n' + detail;
+  box.textContent = 'ERRO DO OPERAÇÃO ZONA DE COMBATE' + String.fromCharCode(10) + 'Etapa: ' + stage + String.fromCharCode(10,10) + detail;
 };
 window.addEventListener('error', function(event) {
   window.__opzcShowError('Erro JavaScript ou carregamento de módulo', event.error || event.message);
