@@ -12,7 +12,7 @@ export class World {
   sphere(x,y,z,sx,sy,sz,material){const m=this.mesh(new THREE.SphereGeometry(1,9,7),material,x,y,z);m.scale.set(sx,sy,sz);return m;}
   ground(type){
     const palette={urban:0x454a45,base:0x555c51,desert:0xb49a70};
-    this.mesh(new THREE.PlaneGeometry(120,120),this.mat('terrain'+type,palette[type]),0,-.34,0,false).rotation.x=-Math.PI/2;
+    this.mesh(new THREE.PlaneGeometry(180,180),this.mat('terrain'+type,palette[type]),0,-.34,0,false).rotation.x=-Math.PI/2;
     const patch=this.mat('soilPatch'+type,type==='desert'?0x9d825c:type==='urban'?0x55564e:0x68705c);
     for(let i=0;i<85;i++){const x=Math.sin(i*12.73)*49,z=Math.cos(i*8.31)*49;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const p=this.mesh(new THREE.CircleGeometry(.7+(i%5)*.34,7),patch,x,-.325,z,false);p.rotation.x=-Math.PI/2;p.scale.set(1.8+(i%3),.8+(i%2),1);}
     if(type==='desert')for(let i=0;i<18;i++){const x=Math.sin(i*7.3)*44,z=Math.cos(i*5.8)*44;const dune=this.mesh(new THREE.SphereGeometry(1,12,7),this.mat('dune',0xc1a77b),x,-.55,z,false);dune.scale.set(7,.65,3.5);}
@@ -81,7 +81,7 @@ export class World {
   build(type='urban'){
     this.clear();this.materials={};const desert=type==='desert';
     this.scene.background=new THREE.Color(desert?0xc6a77d:type==='base'?0x87918a:0x87918a);
-    this.scene.fog=new THREE.Fog(desert?0xc6a77d:type==='base'?0x87918a:0x87918a,55,155);
+    this.scene.fog=new THREE.Fog(desert?0xc6a77d:type==='base'?0x87918a:0x87918a,85,210);
     this.ground(type);this.road(type);
     if(type==='urban'){
       this.building(-22,-22,15,13,13,'urban',0);this.building(22,-22,15,13,10,'urban',1);this.building(-22,22,14,15,8,'urban',2);this.building(22,22,15,14,15,'urban',1);
@@ -112,10 +112,28 @@ export class World {
       this.barrel(-16,-12,0x65513c);this.barrel(-15,-12,0x65513c);this.crate(13,15,1.1,0x65513c);
       this.fence(0,40,65,'x');this.lamp(-16,-30);this.lamp(18,30);
     }
+    if(type==='urban'){
+      // Outer city district: extra blocks create a larger skyline and multiple combat lanes.
+      const blocks=[[-43,-34,12,13,11],[-43,-12,11,12,8],[-43,34,13,12,13],[43,-35,13,12,12],[43,-11,12,13,9],[43,35,14,13,14],[-25,-46,14,11,10],[0,-48,17,10,8],[25,-46,14,11,12],[-25,46,14,11,9],[0,48,16,10,11],[25,46,14,11,10],[-54,15,8,13,7],[54,15,8,13,8]];
+      for(let i=0;i<blocks.length;i++){const b=blocks[i];this.building(b[0],b[1],b[2],b[3],b[4],'urban',i%3);}
+      for(let i=0;i<12;i++){const side=i%2?1:-1,z=-42+Math.floor(i/2)*14;this.lamp(side*30,z);}
+      for(const [x,z] of [[-39,-4],[39,5],[-28,37],[29,-37],[-8,-42],[9,42]]){this.vehicle(x,z,(x+z)*.01);this.crate(x+3,z+2,.85,0x575d50);}
+    }
+    // Low-poly military transport plane for the insertion flyover.
+    this.plane=new THREE.Group();
+    const fuselage=this.mat('planeBody',0x39483c,.72,.28),wing=this.mat('planeWing',0x29352d,.72,.25),glass=this.mat('planeGlass',0x253b40,.22,.5);
+    const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);this.plane.add(m);};
+    part(new THREE.CylinderGeometry(.72,.52,11,10),fuselage,0,0,0);
+    const wings= new THREE.Mesh(new THREE.BoxGeometry(17,.22,2.3),wing);wings.position.set(0,.15,-.4);this.plane.add(wings);
+    part(new THREE.BoxGeometry(5,.18,1.5),wing,0,.15,4.5);
+    part(new THREE.BoxGeometry(.2,1.4,1.8),wing,0,.72,4.5);
+    part(new THREE.BoxGeometry(1.1,.8,.12),glass,0,.2,-4.8);
+    for(const x of [-5.7,5.7]){const engine=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.9,10),this.mat('planeEngine',0x1d2521,.55,.5));engine.rotation.z=Math.PI/2;engine.position.set(x,-.15,-.5);this.plane.add(engine);}
+    this.plane.position.set(-95,35,-28);this.plane.rotation.y=Math.PI/2;this.group.add(this.plane);
     this.obstacles=this.obstacles.filter(Boolean);
   }
-  spawnEnemies(Enemy,count,difficulty){for(let i=0;i<count;i++){const a=i/count*Math.PI*2,r=19+(i%3)*5;this.enemies.push(new Enemy(this.scene,Math.sin(a)*r,Math.cos(a)*r,1,difficulty));}}
+  spawnEnemies(Enemy,count,difficulty){const spots=[[-13,-8],[13,-8],[-16,8],[16,8],[-7,-17],[7,-17],[-7,18],[7,18],[-24,0],[24,0],[-30,-17],[30,17]];for(let i=0;i<count;i++){const p=spots[i%spots.length];this.enemies.push(new Enemy(this.scene,p[0],p[1],1,difficulty));}}
   disposeObject(root){if(!root)return;const geometries=new Set(),materials=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
-  dispose(){if(this.group){this.scene.remove(this.group);this.disposeObject(this.group);this.group=null;}for(const e of this.enemies){this.scene.remove(e.group);this.disposeObject(e.group);}this.enemies=[];this.obstacles=[];this.materials={};}
+  dispose(){if(this.group){this.scene.remove(this.group);this.disposeObject(this.group);this.group=null;}for(const e of this.enemies){this.scene.remove(e.group);this.disposeObject(e.group);}this.enemies=[];this.obstacles=[];this.materials={};this.plane=null;}
   clear(){this.dispose();this.group=new THREE.Group();this.scene.add(this.group);}
 }
