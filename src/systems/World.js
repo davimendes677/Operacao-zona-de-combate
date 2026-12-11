@@ -103,6 +103,32 @@ export class World {
       this.crate(-4,-9,1.2);this.crate(-2.7,-9,1.2);this.barrel(4,12);this.barrel(5,12,0x5a4938);
       this.cylinder(0,7,-17,.55,.8,14,this.mat('radar',0x424b43),10);
       for(let i=0;i<12;i++){const x=-36+i*6;this.box(x,1.1,39,.5,2.2,.5,this.mat('bollard',0x454c43));}
+      // Expanded military district with command center, hangars and urban combat lanes.
+      this.building(-48,-20,15,17,12,'base',0);this.building(48,-20,15,17,10,'base',2);
+      this.building(-48,25,17,16,9,'base',1);this.building(48,25,17,16,13,'base',0);
+      this.building(-24,-48,19,12,8,'base',2);this.building(24,-48,19,12,8,'base',1);
+      this.building(-24,48,18,12,7,'base',0);this.building(24,48,18,12,9,'base',2);
+      this.box(0,3.2,12,19,6.4,13,this.mat('commandConcrete',0x687367,.92),true);
+      this.box(0,6.5,12,19.6,.28,13.6,this.mat('commandRoof',0x303b35,.8,.18));
+      for(let i=-3;i<=3;i++){this.box(i*2.35,4.35,18.58,1.65,1.65,.08,this.mat('commandGlass',0x36565a,.2,.55));this.box(i*2.35,4.35,18.68,1.72,.08,.12,this.mat('commandFrame',0x222c28,.6,.3));}
+      this.box(0,7.65,12,6,.9,5,this.mat('controlRoom',0x414f46,.75,.2),true);
+      this.box(0,8.12,14.55,5.4,.08,.08,this.mat('controlGlass',0x41636a,.15,.65));
+      this.cylinder(-6,8.5,10,.08,.08,3,this.mat('antennaSteel',0x252e2a,.45,.7),8);
+      for(const x of [-25,25]){
+        this.box(x,3.8,0,21,7.6,17,this.mat('hangarWall',0x596457,.9),true);
+        this.box(x,7.72,0,21.6,.28,17.6,this.mat('hangarRoof',0x303a34,.78,.22));
+        this.box(x,2.9,8.62,12,5.8,.12,this.mat('hangarOpening',0x18211d,.98));
+        for(let i=-5;i<=5;i+=2)this.box(x+i,2.9,8.75,.09,5.5,.1,this.mat('hangarDoorRib',0x697464,.8,.25));
+        for(let i=-2;i<=2;i++)this.box(x+i*3,7.95,0,.12,.35,17.4,this.mat('roofRib',0x202a25,.6,.25));
+      }
+      for(const [x,z] of [[-48,-43],[48,-43],[-48,43],[48,43]]){this.tower(x,z);this.box(x,7.25,z,2.3,.12,2.3,this.mat('floodlight',0xd6d0a8,.25,.2));}
+      for(let i=0;i<8;i++){const x=-35+i*10;this.box(x,.55,-14,5,1.1,.7,this.mat('antiVehicle',0x687064,.9),true);this.box(x,.55,14,5,1.1,.7,this.mat('antiVehicle',0x687064,.9),true);}
+      this.container(-37,13,0x46574a);this.container(38,-13,0x515b4d);
+      this.vehicle(-12,-5,.15);this.vehicle(13,5,Math.PI);this.vehicle(-39,32,-.3);this.vehicle(39,-32,Math.PI+.2);
+      this.sandbags(-8,-18,8,2);this.sandbags(8,18,8,2);
+      for(let i=0;i<16;i++){const x=-38+i*5;this.box(x,.012,0,2.4,.025,.13,this.mat('runwayMark',0xc8c9b4,.9));}
+      for(const [x,z] of [[-18,-36],[18,-36],[-18,36],[18,36],[-53,0],[53,0]])this.lamp(x,z);
+
     }else{
       this.building(-23,-23,14,13,5,'desert',0);this.building(23,-23,14,13,7,'desert',1);this.building(-23,23,13,14,6,'desert',2);this.building(23,23,15,14,5,'desert',0);this.building(0,-36,17,9,4.5,'desert',1);
       this.container(-10,18,0x71634c);this.sandbags(7,-8,6,2);this.vehicle(-8,7,.6);this.tower(31,-31);this.tower(-32,30);
@@ -123,7 +149,7 @@ export class World {
     this.plane=new THREE.Group();
     const fuselage=this.mat('planeBody',0x39483c,.72,.28),wing=this.mat('planeWing',0x29352d,.72,.25),glass=this.mat('planeGlass',0x253b40,.22,.5);
     const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);this.plane.add(m);};
-    part(new THREE.CylinderGeometry(.72,.52,11,10),fuselage,0,0,0);
+    const body=part(new THREE.CylinderGeometry(.72,.52,11,10),fuselage,0,0,0);body.rotation.x=Math.PI/2;
     const wings= new THREE.Mesh(new THREE.BoxGeometry(17,.22,2.3),wing);wings.position.set(0,.15,-.4);this.plane.add(wings);
     part(new THREE.BoxGeometry(5,.18,1.5),wing,0,.15,4.5);
     part(new THREE.BoxGeometry(.2,1.4,1.8),wing,0,.72,4.5);
