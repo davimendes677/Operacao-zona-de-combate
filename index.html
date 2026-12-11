@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101713">
+  <title>Operação: Zona de Combate</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="boot" class="boot"><div class="boot-mark">OZC</div><p>INICIALIZANDO ZONA DE COMBATE</p><div class="boot-line"><i></i></div></div>
+  <main id="menu" class="menu">
+    <div class="menu-shade"></div>
+    <header class="topbar"><div class="brand"><span class="brand-mark">OZC</span><span>OPERAÇÃO<br><b>ZONA DE COMBATE</b></span></div><span class="build">COMBAT SYSTEMS // 01</span></header>
+    <section class="hero"><p class="eyebrow">PROTOCOLO DE OPERAÇÃO ATIVO</p><h1>ZONA DE<br><em>COMBATE</em></h1><p class="hero-copy">Entre na zona. Cumpra a missão. Saia vivo.</p>
+      <div class="menu-actions"><button id="startBtn" class="primary">INICIAR OPERAÇÃO <span>↗</span></button><button id="trainingBtn" class="secondary">TREINAMENTO</button></div>
+      <div class="mode-note"><span class="live-dot"></span> OPERAÇÃO LOCAL // INIMIGOS CONTROLADOS POR IA</div>
+    </section>
+    <footer class="menu-footer"><span>FPS TÁTICO • EXPERIÊNCIA 3D</span><span>BUILD 0.1.0</span></footer>
+  </main>
+  <section id="game" class="game hidden">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="hud-top"><div class="mission"><small>MISSÃO ATUAL</small><b id="missionName">LIMPEZA DO SETOR</b></div><div class="objective">ELIMINE OS HOSTIS <b id="objectiveCount">0 / 8</b></div></div>
+      <div class="crosshair"><i></i><b></b></div>
+      <div class="hit-marker" id="hitMarker">✕</div>
+      <div class="hud-bottom"><div class="health"><small>INTEGRIDADE</small><strong id="healthValue">100</strong><div class="health-bar"><i id="healthBar"></i></div></div><div class="weapon"><small id="weaponName">RIFLE DE ASSALTO</small><strong><span id="ammo">30</span><i>/</i><span id="reserve">120</span></strong></div></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div id="mobileControls" class="mobile-controls">
+      <div id="joystick" class="joystick"><div class="stick"></div></div>
+      <div class="mobile-actions"><button data-action="aim">MIRA</button><button data-action="reload">RECARREGAR</button><button data-action="jump">PULAR</button><button data-action="fire" class="fire">ATIRAR</button></div>
+    </div>
+    <button id="exitBtn" class="exit">SAIR</button>
+    <div id="pause" class="pause hidden"><div class="pause-card"><small>OPERAÇÃO PAUSADA</small><h2>REAGRUPAR</h2><button id="resumeBtn" class="primary">RETOMAR</button><button id="restartBtn" class="secondary">REINICIAR MISSÃO</button><button id="menuBtn" class="secondary">MENU PRINCIPAL</button></div></div>
+    <div id="result" class="pause hidden"><div class="pause-card"><small id="resultTag">MISSÃO CONCLUÍDA</small><h2 id="resultTitle">SETOR LIBERADO</h2><p id="resultText">Todos os hostis foram neutralizados.</p><button id="againBtn" class="primary">JOGAR NOVAMENTE</button><button id="resultMenuBtn" class="secondary">MENU PRINCIPAL</button></div></div>
+  </section>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
