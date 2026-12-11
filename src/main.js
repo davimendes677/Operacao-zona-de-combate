@@ -1,7 +1,21 @@
-import { Game } from './systems/Game.js?v=20261211-3';
-import { Menu } from './systems/Menu.js?v=20261211-3';
-import { Input } from './systems/Input.js?v=20261211-3';
-import { AudioSystem } from './systems/Audio.js?v=20261211-3';
-const audio=new AudioSystem();const game=new Game(document.querySelector('#game'),audio);const input=new Input(game);const menu=new Menu(game,audio);
-window.addEventListener('resize',()=>game.resize());document.addEventListener('contextmenu',e=>e.preventDefault());
-menu.init();game.resize();
+import { Game } from './systems/Game.js?v=20261211-4';
+import { Menu } from './systems/Menu.js?v=20261211-4';
+import { Input } from './systems/Input.js?v=20261211-4';
+import { AudioSystem } from './systems/Audio.js?v=20261211-4';
+
+try {
+  const audio = new AudioSystem();
+  const canvas = document.querySelector('#game');
+  if (!canvas) throw new Error('Canvas #game não encontrado no HTML.');
+  const game = new Game(canvas, audio);
+  new Input(game);
+  const menu = new Menu(game, audio);
+  window.addEventListener('resize', () => game.resize());
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  menu.init();
+  game.resize();
+  window.__opzcGame = game;
+} catch (error) {
+  console.error('[OPZC] Falha ao inicializar:', error);
+  window.__opzcShowError?.('Inicialização do jogo', error);
+}
