@@ -1,0 +1,6 @@
+{
+  "appId": "com.davibr.opzcombat",
+  "appName": "Operação Zona de Combate",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
